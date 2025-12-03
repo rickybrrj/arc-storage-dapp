@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>ARC Testnet Dapp - Storage</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-dark: #020b14;
+      --bg-card: #051622;
+      --accent: #00a2ff;
+      --accent-soft: #00e6b8;
+      --text-main: #e6f4ff;
+      --text-muted: #7b8b99;
+      --border-soft: #073043;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #032033 0%, #020b14 40%, #01070e 100%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 960px;
+      width: 100%;
+      background: linear-gradient(145deg, rgba(4, 36, 54, 0.95), rgba(2, 9, 18, 0.98));
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      border: 1px solid rgba(0, 162, 255, 0.2);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .title-block p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 230, 184, 0.45);
+      background: radial-gradient(circle at top left, rgba(0, 230, 184, 0.25), transparent 60%);
+      color: var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(0, 162, 255, 0.14), rgba(5, 22, 34, 0.95));
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin: 4px 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .wallet-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wallet-address {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid rgba(0, 162, 255, 0.6);
+      background: linear-gradient(135deg, var(--accent), #00c6ff);
+      color: #011018;
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 162, 255, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    input[type="number"] {
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(3, 21, 32, 0.95);
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(0, 162, 255, 0.45);
+    }
+
+    .status {
+      font-size: 0.78rem;
+      margin-top: 6px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .status.ok {
+      color: #5be7c4;
+    }
+
+    .status.err {
+      color: #ff8080;
+    }
+
+    .pill {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(7, 48, 67, 0.9);
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      box-shadow: 0 0 8px rgba(0, 230, 184, 0.9);
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-block">
+        <h1>ARC Storage dApp</h1>
+        <p>Interaja com o contrato na ARC Testnet usando USDC como gas.</p>
+      </div>
+      <div class="badge">
+        ARC Testnet · 0x22cB...5766
+      </div>
+    </div>
+
+    <!-- Card de conexão -->
+    <div class="card">
+      <div class="wallet-row">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            <span>Pronto para conectar</span>
+          </div>
+          <p style="margin-top: 8px;">
+            Conecte sua carteira (MetaMask ou compatível), garantindo que ela esteja na <strong>ARC Testnet</strong>.
+          </p>
+        </div>
+        <button id="connectButton">Conectar carteira</button>
+      </div>
+      <p id="walletAddress" class="wallet-address"></p>
+    </div>
+
+    <!-- Grid com as interações -->
+    <div class="grid">
+      <div class="card">
+        <h2>Gravar número no contrato</h2>
+        <p>Chama a função <code>store(uint256)</code> e grava um valor on-chain.</p>
+        <div class="field">
+          <label for="numberInput">Número a armazenar</label>
+          <input id="numberInput" type="number" placeholder="Digite um número (ex: 42)" />
+        </div>
+        <button id="storeButton">Enviar transação</button>
+        <p id="storeStatus" class="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>Ler número armazenado</h2>
+        <p>Chama a função <code>retrieve()</code> e retorna o valor atual.</p>
+        <button id="retrieveButton">Ler valor</button>
+        <p id="retrieveResult" class="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ethers.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+<script>
+  const CONTRACT_ADDRESS = "0x22cBEa2E22F61b7Cf575Ca7A2f734290575fC766";
+
+  const CONTRACT_ABI = [
+    {
+      "inputs": [],
+      "name": "retrieve",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "num",
+          "type": "uint256"
+        }
+      ],
+      "name": "store",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ];
+
+  let provider;
+  let signer;
+  let contract;
+
+  const connectButton = document.getElementById("connectButton");
+  const walletAddressEl = document.getElementById("walletAddress");
+  const storeButton = document.getElementById("storeButton");
+  const storeStatusEl = document.getElementById("storeStatus");
+  const retrieveButton = document.getElementById("retrieveButton");
+  const retrieveResultEl = document.getElementById("retrieveResult");
+
+  async function connectWallet() {
+    if (typeof window.ethereum === "undefined") {
+      alert("Nenhuma carteira Web3 detectada. Instale MetaMask / Rabby / OKX.");
+      return;
+    }
+
+    try {
+      connectButton.disabled = true;
+      connectButton.textContent = "Conectando...";
+
+      // Abre o popup da carteira
+      const accounts = await window.ethereum.request({
+        method: "eth_requestAccounts",
+      });
+
+      provider = new ethers.BrowserProvider(window.ethereum);
+
+      // Confere se a rede é Arc Testnet (chainId 5042002)
+      const network = await provider.getNetwork();
+      console.log("Network:", network);
+
+      if (network.chainId !== 5042002n) {
+        alert(
+          "Sua carteira não está na Arc Testnet.\n\n" +
+          "ChainId atual: " + network.chainId.toString() + "\n" +
+          "Esperado: 5042002 (Arc Testnet).\n\n" +
+          "Troque a rede na carteira e tente de novo."
+        );
+        connectButton.textContent = "Conectar carteira";
+        return;
+      }
+
+      signer = await provider.getSigner();
+      const address = accounts[0] || (await signer.getAddress());
+
+      contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+      walletAddressEl.textContent = "Conectado: " + address;
+      connectButton.textContent = "Conectado";
+    } catch (err) {
+      console.error("Erro ao conectar:", err);
+      alert("Erro ao conectar a carteira (veja o console para detalhes).");
+      connectButton.textContent = "Conectar carteira";
+    } finally {
+      connectButton.disabled = false;
+    }
+  }
+
+  async function storeNumber() {
+    if (!contract) {
+      alert("Conecte a carteira antes de enviar a transação.");
+      return;
+    }
+
+    const input = document.getElementById("numberInput");
+    const value = input.value.trim();
+
+    if (value === "") {
+      alert("Digite um número para armazenar.");
+      return;
+    }
+
+    storeStatusEl.className = "status";
+    storeStatusEl.textContent = "Enviando transação para o contrato...";
+
+    try {
+      const tx = await contract.store(BigInt(value));
+      storeStatusEl.textContent =
+        "TX enviada: " + tx.hash + " (aguardando confirmação...)";
+
+      await tx.wait();
+
+      storeStatusEl.className = "status ok";
+      storeStatusEl.textContent = "Transação confirmada! Hash: " + tx.hash;
+    } catch (err) {
+      console.error("Erro na store():", err);
+      storeStatusEl.className = "status err";
+
+      // Mostra a mensagem real no HTML
+      const msg =
+        (err && (err.reason || err.shortMessage || err.message)) ||
+        JSON.stringify(err);
+      storeStatusEl.textContent = "Erro ao enviar transação: " + msg;
+    }
+  }
+
+  async function retrieveNumber() {
+    if (!contract) {
+      alert("Conecte a carteira antes de ler o valor.");
+      return;
+    }
+
+    retrieveResultEl.className = "status";
+    retrieveResultEl.textContent = "Lendo valor do contrato...";
+
+    try {
+      const value = await contract.retrieve();
+      retrieveResultEl.className = "status ok";
+      retrieveResultEl.textContent = "Valor armazenado: " + value.toString();
+    } catch (err) {
+      console.error("Erro na retrieve():", err);
+      retrieveResultEl.className = "status err";
+
+      const msg =
+        (err && (err.reason || err.shortMessage || err.message)) ||
+        JSON.stringify(err);
+      retrieveResultEl.textContent = "Erro ao ler valor: " + msg;
+    }
+  }
+
+  connectButton.addEventListener("click", connectWallet);
+  storeButton.addEventListener("click", storeNumber);
+  retrieveButton.addEventListener("click", retrieveNumber);
+</script>
